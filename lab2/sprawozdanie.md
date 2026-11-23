@@ -32,46 +32,30 @@ implementacji całego rozwiązania ani wytrenowania końcowego modelu.
 
 ## 2. Jakie podejście wybrano i dlaczego?
 
-Dane pochodzą z historycznego podzbioru Apache SpamAssassin.
-Otrzymaliśmy dwa pliki: `train.csv`, przeznaczony do uczenia, oraz
-`validation.csv`, przeznaczony do późniejszej oceny. Każdy rekord
-zawiera identyfikator wiadomości (`message_id`), jej treść (`text`) oraz
-etykietę (`label`).
+### Analiza danych
 
-Analiza danych wykonana przez agenta wykazała, że zbiór treningowy
-zawiera 180 wiadomości: 120 `ham` i 60 `spam`. Zbiór walidacyjny zawiera
-60 wiadomości: 40 `ham` i 20 `spam`. W obu zbiorach występuje więc przewaga
-prawidłowych wiadomości w proporcji 2:1. Nie stwierdzono pustych pól,
-brakujących etykiet ani powtarzających się identyfikatorów. Dokumentacja
-wskazuje również na historyczny charakter danych i ostrzega, że wynik
-uzyskany na tym zbiorze nie potwierdza skuteczności na współczesnej poczcie.
+Dane pochodzą z historycznego podzbioru Apache SpamAssassin. Otrzymaliśmy dwa pliki: `train.csv`, przeznaczony do uczenia, oraz `validation.csv`, przeznaczony do późniejszej oceny. Każdy rekord zawiera identyfikator wiadomości (`message_id`), jej treść (`text`) oraz etykietę (`label`).
 
-Do reprezentacji treści wiadomości agent zaproponował wykorzystać metodę
-**TF-IDF** z normalizacją wektorów L2. Pozwala ona zamienić tekst na
-wektor liczbowy, w którym większe znaczenie mają słowa charakterystyczne
-dla danej wiadomości, a mniejsze te występujące często w wielu
-wiadomościach. Wstępna próba na zbiorze treningowym pokazała, że surowy
-słownik zawiera 7653 tokeny, z czego 4798 występuje tylko w jednej
-wiadomości. Zastosowanie progu `min_df=2` ograniczyło słownik do 2855
-tokenów, a dodatkowe ograniczenie `max_df=50%` do 2834. Jest to punkt
-wyjścia do dalszej pracy, a nie ustawienie potwierdzone jako najlepsze.
+Analiza danych wykonana przez agenta wykazała następujące liczebności:
 
-Przyjęta reprezentacja zachowuje informację o występowaniu słów i ich
-względnym znaczeniu, ale w podstawowej wersji pomija część informacji o
-kolejności słów, znakach specjalnych i formatowaniu. Filtrowanie
-rzadkich słów może też usunąć wyrazy, które okażą się przydatne w innych
-wiadomościach.
+- **Zbiór treningowy:** 180 wiadomości - 120 `ham` i 60 `spam`.
+- **Zbiór walidacyjny:** 60 wiadomości - 40 `ham` i 20 `spam`.
 
-Jako główny model agent zaproponował **regresję logistyczną z regularyzacją L2**.
-Jest to klasyfikator pasujący do liczbowej reprezentacji tekstu, który
-uczy się wag przypisanych poszczególnym cechom. Regularyzacja ogranicza
-nadmierny wpływ pojedynczych cech, co jest istotne przy małym zbiorze
-treningowym i dużej liczbie tokenów. Alternatywą jest **Multinomial
-Naive Bayes**. Jest prosty i często stosowany w klasyfikacji tekstu,
-jednak opiera się na założeniu warunkowej niezależności cech.
-Ostatecznie wybieram regresję logistyczną jako rozwiązanie bazowe,
-natomiast skuteczność obu modeli będzie można porównać dopiero podczas
-późniejszego trenowania.
+W obu zbiorach występuje przewaga prawidłowych wiadomości w proporcji 2:1. Nie stwierdzono pustych pól, brakujących etykiet ani powtarzających się identyfikatorów. Dokumentacja wskazuje również na historyczny charakter danych i ostrzega, że wynik uzyskany na tym zbiorze nie potwierdza skuteczności na współczesnej poczcie.
+
+### Reprezentacja tekstu
+
+Do reprezentacji treści wiadomości agent zaproponował wykorzystać metodę **TF-IDF** z normalizacją wektorów L2. Pozwala ona zamienić tekst na wektor liczbowy, w którym większe znaczenie mają słowa charakterystyczne dla danej wiadomości, a mniejsze te występujące często w wielu wiadomościach.
+
+Wstępna próba na zbiorze treningowym pokazała, że surowy słownik zawiera 7653 tokeny, z czego 4798 występuje tylko w jednej wiadomości. Zastosowanie progu `min_df=2` ograniczyło słownik do 2855 tokenów, a dodatkowe ograniczenie `max_df=50%` do 2834. Jest to punkt wyjścia do dalszej pracy, a nie ustawienie potwierdzone jako najlepsze.
+
+Przyjęta reprezentacja zachowuje informację o występowaniu słów i ich względnym znaczeniu, ale w podstawowej wersji pomija część informacji o kolejności słów, znakach specjalnych i formatowaniu. Filtrowanie rzadkich słów może też usunąć wyrazy, które okażą się przydatne w innych wiadomościach.
+
+### Wybór modelu
+
+Jako główny model agent zaproponował **regresję logistyczną z regularyzacją L2**. Jest to klasyfikator pasujący do liczbowej reprezentacji tekstu, który uczy się wag przypisanych poszczególnym cechom. Regularyzacja ogranicza nadmierny wpływ pojedynczych cech, co jest istotne przy małym zbiorze treningowym i dużej liczbie tokenów.
+
+Rozważaną alternatywą jest **Multinomial Naive Bayes**. Jest prosty i często stosowany w klasyfikacji tekstu, jednak opiera się na założeniu warunkowej niezależności cech. Ostatecznie wybieram regresję logistyczną jako rozwiązanie bazowe, natomiast skuteczność obu modeli będzie można porównać dopiero podczas późniejszego trenowania.
 
 ## 3. Jak będzie przebiegał plan rozwiązania?
 
@@ -137,32 +121,15 @@ optymalizować jednej miary bez uwzględnienia drugiej.
 Przedstawione podejście jest propozycją bazową. Podczas późniejszej
 implementacji i trenowania należy sprawdzić kilka założeń:
 
-1.  **Tokenizacja i znaki specjalne.** Należy sprawdzić, czy pomijanie
-    wielkich liter, znaków takich jak `$`, `%`, `!` oraz oznaczeń
-    cytowanych wiadomości nie powoduje błędów. Jeśli takie elementy będą
-    widoczne w błędnie sklasyfikowanych wiadomościach, można zmienić
-    tokenizację lub dodać proste cechy opisujące formatowanie.
-2.  **Filtrowanie słownika i unigramy.** Ustawienia `min_df=2`,
-    `max_df=50%` oraz wykorzystanie pojedynczych słów mogą okazać się
-    zbyt ograniczające. Warto sprawdzić, czy wiadomości walidacyjne nie
-    otrzymują zbyt rzadkich wektorów oraz porównać unigramy z bigramami
-    lub n-gramami znakowymi.
-3.  **Próg klasyfikacji i proporcje klas.** Należy sprawdzić, czy
-    domyślny próg 0,50 zapewnia odpowiednią równowagę Precision i
-    Recall. Przy zbyt wielu fałszywych alarmach można podnieść próg, a
-    przy zbyt dużej liczbie przeoczonych wiadomości spamowych rozważyć
-    jego obniżenie lub zastosowanie wag klas.
-4.  **Podobne wątki i szablony wiadomości.** W danych występują podobne
-    tematy i szablony pomiędzy zbiorem treningowym i walidacyjnym. Nie
-    oznacza to automatycznie wykorzystania walidacji podczas uczenia,
-    ale może sprawić, że wynik będzie zbyt optymistyczny w porównaniu z
-    klasyfikacją zupełnie nowych wiadomości. Warto sprawdzić wyniki
-    osobno dla wiadomości powiązanych i nowych, a w razie dużych różnic
-    rozważyć walidację krzyżową grupowaną według wątków.
-5.  **Porównanie z alternatywnym modelem.** Regresję logistyczną warto
-    porównać z Multinomial Naive Bayes na tych samych danych i przy tych
-    samych miarach. Jeżeli alternatywa zapewni lepszy kompromis między
-    Precision i Recall, można rozważyć zmianę klasyfikatora.
+1. **Tokenizacja i znaki specjalne** - Należy sprawdzić, czy pomijanie wielkich liter, znaków takich jak `$`, `%`, `!` oraz oznaczeń cytowanych wiadomości nie powoduje błędów. Jeśli takie elementy będą widoczne w błędnie sklasyfikowanych wiadomościach, można zmienić tokenizację lub dodać proste cechy opisujące formatowanie.
+
+2. **Filtrowanie słownika i unigramy** - Ustawienia `min_df=2`, `max_df=50%` oraz wykorzystanie pojedynczych słów mogą okazać się zbyt ograniczające. Warto sprawdzić, czy wiadomości walidacyjne nie otrzymują zbyt rzadkich wektorów oraz porównać unigramy z bigramami lub n-gramami znakowymi.
+
+3. **Próg klasyfikacji i proporcje klas** - Należy sprawdzić, czy domyślny próg 0,50 zapewnia odpowiednią równowagę Precision i Recall. Przy zbyt wielu fałszywych alarmach można podnieść próg, a przy zbyt dużej liczbie przeoczonych wiadomości spamowych rozważyć jego obniżenie lub zastosowanie wag klas.
+
+4. **Podobne wątki i szablony wiadomości** - W danych występują podobne tematy i szablony pomiędzy zbiorem treningowym i walidacyjnym. Nie oznacza to automatycznie wykorzystania walidacji podczas uczenia, ale może sprawić, że wynik będzie zbyt optymistyczny w porównaniu z klasyfikacją zupełnie nowych wiadomości. Warto sprawdzić wyniki osobno dla wiadomości powiązanych i nowych, a w razie dużych różnic rozważyć walidację krzyżową grupowaną według wątków.
+
+5. **Porównanie z alternatywnym modelem** - Regresję logistyczną warto porównać z Multinomial Naive Bayes na tych samych danych i przy tych samych miarach. Jeżeli alternatywa zapewni lepszy kompromis między Precision i Recall, można rozważyć zmianę klasyfikatora.
 
 Powyższe punkty są planowanymi sprawdzeniami na etapie dalszej
 realizacji projektu. Nie wykonywano ich w ramach laboratorium, ponieważ
