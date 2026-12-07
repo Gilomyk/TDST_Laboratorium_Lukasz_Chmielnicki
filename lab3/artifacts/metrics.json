@@ -1,0 +1,55 @@
+{
+  "dataset": "validation.csv",
+  "total_samples": 60,
+  "threshold": 0.5,
+  "tn": 40,
+  "fp": 0,
+  "fn": 5,
+  "tp": 15,
+  "precision_spam": 1.0,
+  "recall_spam": 0.75,
+  "f1_spam": 0.8571428571428571,
+  "accuracy": 0.9166666666666666,
+  "misclassified": [
+    {
+      "message_id": "da32333482ad02f0",
+      "error_type": "FN",
+      "true_label": "spam",
+      "predicted_label": "ham",
+      "spam_probability": 0.4665,
+      "preview": "Subject: [ILUG] BANK ERROR IN YOUR FAVOR"
+    },
+    {
+      "message_id": "017f0817d4c92951",
+      "error_type": "FN",
+      "true_label": "spam",
+      "predicted_label": "ham",
+      "spam_probability": 0.2845,
+      "preview": "Subject: Newsletter Coach'Invest - Septembre 2002"
+    },
+    {
+      "message_id": "d52481af2cae9d6f",
+      "error_type": "FN",
+      "true_label": "spam",
+      "predicted_label": "ham",
+      "spam_probability": 0.4744,
+      "preview": "Subject: [ILUG] STOP THE MLM INSANITY"
+    },
+    {
+      "message_id": "c8b94646b466d88f",
+      "error_type": "FN",
+      "true_label": "spam",
+      "predicted_label": "ham",
+      "spam_probability": 0.3867,
+      "preview": "Subject: Tired of paying big bucks for cable"
+    },
+    {
+      "message_id": "1065919b68aa776c",
+      "error_type": "FN",
+      "true_label": "spam",
+      "predicted_label": "ham",
+      "spam_probability": 0.4955,
+      "preview": "Subject: YOUR ACCOUNT HAS BEEN CLOSED!"
+    }
+  ]
+}
