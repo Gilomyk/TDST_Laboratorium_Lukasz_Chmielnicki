@@ -1,0 +1,2 @@
+# Zależności projektu (lab3)
+# Etap 1 (src/data_loader.py) korzysta wyłącznie z biblioteki standardowej Pythona.
