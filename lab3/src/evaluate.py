@@ -10,6 +10,7 @@ błędnie sklasyfikowanych wiadomości (`FP` i `FN`). Wyniki zapisuje w
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -29,10 +30,11 @@ from src.data_loader import (
     extract_texts_and_labels,
     load_dataset,
 )
-from src.predict import load_model, predict_texts
+from src.predict import PredictionResult, load_model, predict_texts
 from src.train import ARTIFACTS_DIR, DEFAULT_MODEL_PATH
 
 DEFAULT_METRICS_PATH: Path = ARTIFACTS_DIR / "metrics.json"
+DEFAULT_PREDICTIONS_PATH: Path = ARTIFACTS_DIR / "predictions.csv"
 
 
 @dataclass(frozen=True)
@@ -133,6 +135,32 @@ def save_report(
     return path
 
 
+def save_predictions_csv(
+    records: list[EmailRecord],
+    predictions: list[PredictionResult],
+    output_path: Path | str = DEFAULT_PREDICTIONS_PATH,
+) -> Path:
+    """Zapisuje przewidywania dla wszystkich ocenianych wiadomości w formacie CSV."""
+    path = Path(output_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="") as csv_file:
+        writer = csv.writer(csv_file)
+        writer.writerow(
+            ["message_id", "true_label", "predicted_label", "spam_probability", "is_correct"]
+        )
+        for rec, pred in zip(records, predictions):
+            writer.writerow(
+                [
+                    rec.message_id,
+                    rec.label,
+                    pred.label,
+                    f"{pred.spam_probability:.4f}",
+                    rec.label == pred.label,
+                ]
+            )
+    return path
+
+
 def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Ewaluacja wytrenowanego klasyfikatora spam/ham na validation.csv."
@@ -155,14 +183,22 @@ def _parse_args() -> argparse.Namespace:
         default=DEFAULT_METRICS_PATH,
         help=f"Ścieżka zapisu raportu JSON (domyślnie {DEFAULT_METRICS_PATH.name}).",
     )
+    parser.add_argument(
+        "--predictions-output",
+        type=Path,
+        default=DEFAULT_PREDICTIONS_PATH,
+        help=f"Ścieżka zapisu pełnych przewidywań CSV (domyślnie {DEFAULT_PREDICTIONS_PATH.name}).",
+    )
     return parser.parse_args()
 
 
 def main() -> None:
-    """Uruchamia ewaluację zapisanego modelu na validation.csv i zapisuje metryki."""
+    """Uruchamia ewaluację zapisanego modelu na validation.csv i zapisuje metryki oraz predykcje."""
     args = _parse_args()
     pipeline = load_model(args.model)
     validation_records = load_dataset(VALIDATION_CSV_PATH)
+    validation_texts, _ = extract_texts_and_labels(validation_records)
+    predictions = predict_texts(pipeline, validation_texts, threshold=args.threshold)
 
     report = evaluate_model(
         pipeline,
@@ -171,6 +207,9 @@ def main() -> None:
         dataset_name=VALIDATION_CSV_PATH.name,
     )
     saved_path = save_report(report, args.output)
+    saved_predictions_path = save_predictions_csv(
+        validation_records, predictions, args.predictions_output
+    )
 
     print(f"Ewaluacja modelu na {report.dataset} (n={report.total_samples}, próg={report.threshold:.2f}):")
     print("  Macierz pomyłek (wiersze = prawda, kolumny = predykcja):")
@@ -194,7 +233,8 @@ def main() -> None:
     else:
         print("  Błędne klasyfikacje: 0")
 
-    print(f"  Zapisano raport: {saved_path}")
+    print(f"  Zapisano raport      : {saved_path}")
+    print(f"  Zapisano predykcje   : {saved_predictions_path}")
 
 
 if __name__ == "__main__":

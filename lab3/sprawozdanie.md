@@ -1,11 +1,10 @@
-[Repozytorium
-GitHub](https://github.com/Gilomyk/TDST_Laboratorium_Lukasz_Chmielnicki)
+[Repozytorium GitHub](https://github.com/Gilomyk/TDST_Laboratorium_Lukasz_Chmielnicki)
 
 # Wojskowa Akademia Techniczna
 
 **Przedmiot:** Teoria Decyzji Statystycznych
 
-**Laboratorium nr 2**
+**Laboratorium nr 3**
 
 **Łukasz Chmielnicki WCY25IV1S4**
 
@@ -13,158 +12,74 @@ GitHub](https://github.com/Gilomyk/TDST_Laboratorium_Lukasz_Chmielnicki)
 
 **Narzędzie agenta AI wykorzystane w zadaniu:**
 
-Google Antigravity -- Gemini 4 Argon (Medium)
+Google Antigravity -- Gemini 4 Neon (Medium)
 
-## 1. Jaki jest cel i zakres przygotowywanego prototypu?
+## 1. Delegacja
 
-Celem projektu jest przygotowanie lokalnego prototypu, który na
-podstawie tekstu wiadomości e-mail rozpoznaje, czy jest ona spamem
-(`spam`), czy prawidłową wiadomością (`ham`). Na wejściu prototyp
-otrzymuje treść wiadomości, a wynikiem jest przypisana jej jedna z dwóch
-etykiet. Rozwiązanie ma służyć do wstępnej klasyfikacji poczty, bez
-łączenia się z rzeczywistą skrzynką i wykonywania na niej jakichkolwiek
-operacji.
+Treść głównego zapytania dotyczącego realizacji zadania i podziału pracy:
 
-W ramach laboratorium należało poznać dostarczone dane, wybrać
-odpowiednie podejście i przygotować uzasadniony plan budowy oraz oceny
-prototypu. Zadanie kończy się na etapie planowania - nie wymaga
-implementacji całego rozwiązania ani wytrenowania końcowego modelu.
+> „Realizacja etapu będzie się odbywała w poniższy sposób:
+> 1. Zezwalam na wykonania etapu
+> 2. Implementujesz rozwiązanie. W trakcie implementacji sprawdzasz uważnie czy nie popełniłeś błędów w kodzie i czy jest on zgodny z poprzednimi etapami
+> 3. Po skońćzeniu mówisz gdzie został umieszczony kod, co zawiera i jak po kolei przetwarza dane
+> 4. W razie moich dodatkowych pytań wyjaśnij niejasności
+> 5. Po mojej akceptacji możesz zatwierdzić zmiany commitem "lab3: {treść commita}" i wypchnąć na repozytorium https://github.com/Gilomyk/TDST_Laboratorium_Lukasz_Chmielnicki na główną gałąź.
+>
+> Powiedz czy zrozumiałeś plan działania i czy go akceptujesz.”
 
-## 2. Jakie podejście wybrano i dlaczego?
+W późniejszych krokach dodano dodatkowe polecenia:
 
-Dane pochodzą z historycznego podzbioru Apache SpamAssassin.
-Otrzymaliśmy dwa pliki: `train.csv`, przeznaczony do uczenia, oraz
-`validation.csv`, przeznaczony do późniejszej oceny. Każdy rekord
-zawiera identyfikator wiadomości (`message_id`), jej treść (`text`) oraz
-etykietę (`label`).
+> „Tak. Dodatkowo dodaj i modyfikuj plik requirements.txt przy każdej zmianie kodu, żebym mógł szybko zainstalować biblioteki przy ręcznym testowaniu.”
 
-Audyt wykazał, że zbiór treningowy zawiera 180 wiadomości: 120 `ham` i
-60 `spam`. Zbiór walidacyjny zawiera 60 wiadomości: 40 `ham` i 20
-`spam`. W obu zbiorach występuje więc przewaga prawidłowych wiadomości w
-proporcji 2:1. Nie stwierdzono pustych pól, brakujących etykiet ani
-powtarzających się identyfikatorów. Dokumentacja wskazuje również na
-historyczny charakter danych i ostrzega, że wynik uzyskany na tym
-zbiorze nie potwierdza skuteczności na współczesnej poczcie.
+> „Myślę że możemy dorzucić ostatni plik main.py, który łączy wszystkie etapy wykonane do tej pory. Zezwalam”
 
-Do reprezentacji treści wiadomości proponuję wykorzystać metodę
-**TF-IDF** z normalizacją wektorów L2. Pozwala ona zamienić tekst na
-wektor liczbowy, w którym większe znaczenie mają słowa charakterystyczne
-dla danej wiadomości, a mniejsze te występujące często w wielu
-wiadomościach. Wstępna próba na zbiorze treningowym pokazała, że surowy
-słownik zawiera 7653 tokeny, z czego 4798 występuje tylko w jednej
-wiadomości. Zastosowanie progu `min_df=2` ograniczyło słownik do 2855
-tokenów, a dodatkowe ograniczenie `max_df=50%` do 2834. Jest to punkt
-wyjścia do dalszej pracy, a nie ustawienie potwierdzone jako najlepsze.
+## 2. Uzasadnienie organizacji pracy
 
-Przyjęta reprezentacja zachowuje informację o występowaniu słów i ich
-względnym znaczeniu, ale w podstawowej wersji pomija część informacji o
-kolejności słów, znakach specjalnych i formatowaniu. Filtrowanie
-rzadkich słów może też usunąć wyrazy, które okażą się przydatne w innych
-wiadomościach.
+Na początku pracy agent posłużył do pomocy w ustaleniu jakie etapy zostaną wykonane podczas pisania programu. Etapy miały być związane z przepływem danych w modelu klasyfikacji i ewaluacji modelu. Podczas wykonywania etapu agent mógł posłużyć się własnym kodem testowym do sprawdzenia poprawności działania.
 
-Jako główny model proponuję **regresję logistyczną z regularyzacją L2**.
-Jest to klasyfikator pasujący do liczbowej reprezentacji tekstu, który
-uczy się wag przypisanych poszczególnym cechom. Regularyzacja ogranicza
-nadmierny wpływ pojedynczych cech, co jest istotne przy małym zbiorze
-treningowym i dużej liczbie tokenów. Alternatywą jest **Multinomial
-Naive Bayes**. Jest prosty i często stosowany w klasyfikacji tekstu,
-jednak opiera się na założeniu warunkowej niezależności cech.
-Ostatecznie wybieram regresję logistyczną jako rozwiązanie bazowe,
-natomiast skuteczność obu modeli będzie można porównać dopiero podczas
-późniejszego trenowania.
+Po wykonaniu miał za zadanie przedstawić wykonaną pracę, przekazując informacje na temat trzech wyznaczonych zagadnień:
+- miejsce kodu (nazwa pliku i lokalizacja),
+- jego zawartość (dodane zmienne i funkcje oraz ich zastosowanie),
+- przepływ danych (co bierze na wejście, jak je przetwarza i z użyciem jakich funkcji, co zwraca na wyjściu).
 
-## 3. Jak będzie przebiegał plan rozwiązania?
+W ten sposób agent tłumaczył wykonaną pracę w prosty i zwięzły sposób bez wchodzenia w szczegóły implementacji, żeby użytkownik łatwo zrozumiał ogólny zamysł danego etapu i mógł samemu przeanalizować ewentualne szczegóły.
 
-Planowane działania powinny zostać wykonane w następującej kolejności:
+Każdy etap został wykonany oddzielnie, żeby użytkownik mógł przeglądać mniejsze bloki kodu, korygować pracę agenta między etapami oraz utrzymać zrozumienie działania programu.
 
-1.  **Przygotowanie danych.** Odczytanie plików CSV z zachowaniem
-    poprawnej obsługi przecinków i nowych linii w treści wiadomości.
-    Oryginalne pliki oraz przygotowany podział na `train.csv` i
-    `validation.csv` pozostają bez zmian. Na etapie uczenia
-    wykorzystujemy treść i etykiety ze zbioru treningowego.
-2.  **Przygotowanie reprezentacji tekstu.** Ujednolicenie tekstu,
-    tokenizacja i utworzenie słownika na podstawie wyłącznie danych
-    treningowych. Następnie obliczenie wag TF-IDF i normalizacja L2.
-    Zapisanie wyuczonego słownika oraz wartości IDF jest konieczne, aby
-    nowe wiadomości były przekształcane w taki sam sposób.
-3.  **Uczenie klasyfikatora.** Dopasowanie regresji logistycznej do
-    wektorów TF-IDF i etykiet ze zbioru treningowego. W wyniku powstają
-    wagi modelu, które razem z ustawieniami i elementami wektoryzatora
-    należy zachować.
-4.  **Klasyfikowanie nowych wiadomości.** Treść nowej wiadomości
-    przechodzi przez ten sam proces przygotowania i przekształcenia
-    TF-IDF. Następnie model zwraca przewidywaną etykietę `spam` albo
-    `ham`. Do samego klasyfikowania nowej wiadomości jej etykieta nie
-    jest potrzebna.
-5.  **Ocena.** Dopiero po zakończeniu uczenia wykorzystujemy
-    `validation.csv`. Model otrzymuje treść wiadomości, generuje
-    przewidywania, a następnie porównujemy je z etykietami zapisanymi w
-    zbiorze walidacyjnym.
+## 3. Jeden moment wykorzystania feedbacku
 
-Najważniejsze jest zachowanie rozdziału między uczeniem i oceną.
-Wektoryzator, słownik oraz model muszą być dopasowane wyłącznie na
-`train.csv`. Wykorzystanie informacji ze zbioru walidacyjnego podczas
-uczenia mogłoby zafałszować ocenę jakości rozwiązania.
+Agent w pierwszym etapie stworzył funkcję `load_dataset`, która wczytywała i przeprowadzała walidację rekordów wiadomości dla pojedynczego pliku CSV. Żeby nie odwoływać się do ładowanych plików `.csv` wiele razy, agent stworzył dwie nakładki dla pliku `train.csv` i pliku `validation.csv`. Uznałem, że jest to zbędne i wystarczy podać dwie ścieżki jako argumenty, bez wymyślania dodatkowych kroków. Dodatkowo w funkcji agent umieścił bardzo dużo przypadków `raise ...Error`. Spytałem, czy wszystkie są potrzebne i po sprawdzeniu okazało się, że można zmniejszyć ich ilość.
 
-## 4. Jak zostanie oceniony model?
+Odpowiedzi agenta na moje pytania:
 
-Do oceny wykorzystamy `validation.csv`, który zawiera 60 wiadomości. Sam
-wskaźnik Accuracy nie będzie wystarczający, ponieważ model uzyskujący
-wynik około 66,7% mógłby po prostu przypisywać każdej wiadomości
-etykietę `ham`, nie wykrywając żadnego spamu.
+> „1. Czy `load_train_data` i `load_validation_data` są potrzebne?
+> Zgadzam się z Tobą — nie są potrzebne. To jednoliniowe nakładki (`thin wrappers`), które nie dodają żadnej nowej logiki...”
 
-Podstawą oceny będzie **macierz pomyłek**, pokazująca liczbę poprawnych
-i błędnych klasyfikacji. Dodatkowo wykorzystamy trzy miary, traktując
-`spam` jako klasę pozytywną:
+> „2. Czy każdy `raise ...Error` w `load_dataset` jest potrzebny?
+> Nie wszystkie są niezbędne — część z nich to nadmiarowy kod defensywny...”
 
--   **Precision (precyzja)** - określa, jaka część wiadomości
-    oznaczonych przez model jako spam rzeczywiście jest spamem.
-    Uwzględnia fałszywe alarmy (`FP`), czyli prawidłowe wiadomości `ham`
-    błędnie oznaczone jako spam.
--   **Recall (czułość)** - określa, jaką część wszystkich wiadomości
-    spamowych model wykrył. Uwzględnia przeoczony spam (`FN`), czyli
-    wiadomości spamowe uznane za `ham`.
--   **F1-score** - łączy Precision i Recall, pozwalając ocenić równowagę
-    między wykrywaniem spamu a ograniczaniem fałszywych alarmów.
+Po przeanalizowaniu obu informacji agent za moją zgodą poprawił program przez pozbycie się nadmiernego kodu.
 
-Dzięki temu będzie można ocenić nie tylko ogólną liczbę poprawnych
-odpowiedzi, ale również rodzaj popełnianych błędów. Znaczenie błędów
-`FP` i `FN` zależy od zastosowania prototypu, dlatego nie należy
-optymalizować jednej miary bez uwzględnienia drugiej.
+## 4. Rezultat i ograniczenia
 
-## 5. Jakie niewiadome mogą wymagać korekty planu?
+**Linki do projektu, dokumentacji i wyników:**
+- Dokumentacja i instrukcja uruchomienia: [README.md](README.md)
+- Zależności projektu: [requirements.txt](requirements.txt)
+- Główny punkt wejścia (Etapy 1–6): [main.py](main.py)
+- Moduły implementacji:
+  - [src/data_loader.py](src/data_loader.py) — Etap 1 (odczyt i walidacja CSV)
+  - [src/features.py](src/features.py) — Etap 2 (reprezentacja TF-IDF z normalizacją L2)
+  - [src/train.py](src/train.py) — Etap 3 (trenowanie regresji logistycznej L2)
+  - [src/predict.py](src/predict.py) — Etap 4 (klasyfikacja nowych wiadomości)
+  - [src/evaluate.py](src/evaluate.py) — Etap 5 (ewaluacja na `validation.csv`)
+  - [src/experiments.py](src/experiments.py) — Etap 6 (weryfikacja 5 niewiadomych z planu)
+- Zapisany model i pliki wynikowe:
+  - [artifacts/model.joblib](artifacts/model.joblib) — wytrenowany pipeline (TF-IDF + regresja logistyczna L2)
+  - [artifacts/predictions.csv](artifacts/predictions.csv) — przewidywania modelu bazowego dla wszystkich 60 wiadomości z `validation.csv`
+  - [artifacts/metrics.json](artifacts/metrics.json) — wyniki ewaluacji modelu bazowego na `validation.csv`
+  - [artifacts/experiments.json](artifacts/experiments.json) — wyniki eksperymentów porównawczych z Etapu 6
 
-Przedstawione podejście jest propozycją bazową. Podczas późniejszej
-implementacji i trenowania należy sprawdzić kilka założeń:
+**Odstępstwa od planu:**
+Agent na samym końcu stworzył plik `main.py` do sklejenia wszystkich etapów w jeden plik wykonywalny. Podczas samego wykonywania etapów nie było dużo odstępstw poza lekkimi korektami i wyjaśnieniami. Ponieważ plan realizacji projektu był dobrze ułożony, a etapy zapewniły moją kontrolę nad agentem, nie trzeba było zmieniać głównego przebiegu pracy.
 
-1.  **Tokenizacja i znaki specjalne.** Należy sprawdzić, czy pomijanie
-    wielkich liter, znaków takich jak `$`, `%`, `!` oraz oznaczeń
-    cytowanych wiadomości nie powoduje błędów. Jeśli takie elementy będą
-    widoczne w błędnie sklasyfikowanych wiadomościach, można zmienić
-    tokenizację lub dodać proste cechy opisujące formatowanie.
-2.  **Filtrowanie słownika i unigramy.** Ustawienia `min_df=2`,
-    `max_df=50%` oraz wykorzystanie pojedynczych słów mogą okazać się
-    zbyt ograniczające. Warto sprawdzić, czy wiadomości walidacyjne nie
-    otrzymują zbyt rzadkich wektorów oraz porównać unigramy z bigramami
-    lub n-gramami znakowymi.
-3.  **Próg klasyfikacji i proporcje klas.** Należy sprawdzić, czy
-    domyślny próg 0,50 zapewnia odpowiednią równowagę Precision i
-    Recall. Przy zbyt wielu fałszywych alarmach można podnieść próg, a
-    przy zbyt dużej liczbie przeoczonych wiadomości spamowych rozważyć
-    jego obniżenie lub zastosowanie wag klas.
-4.  **Podobne wątki i szablony wiadomości.** W danych występują podobne
-    tematy i szablony pomiędzy zbiorem treningowym i walidacyjnym. Nie
-    oznacza to automatycznie wykorzystania walidacji podczas uczenia,
-    ale może sprawić, że wynik będzie zbyt optymistyczny w porównaniu z
-    klasyfikacją zupełnie nowych wiadomości. Warto sprawdzić wyniki
-    osobno dla wiadomości powiązanych i nowych, a w razie dużych różnic
-    rozważyć walidację krzyżową grupowaną według wątków.
-5.  **Porównanie z alternatywnym modelem.** Regresję logistyczną warto
-    porównać z Multinomial Naive Bayes na tych samych danych i przy tych
-    samych miarach. Jeżeli alternatywa zapewni lepszy kompromis między
-    Precision i Recall, można rozważyć zmianę klasyfikatora.
-
-Powyższe punkty są planowanymi sprawdzeniami na etapie dalszej
-realizacji projektu. Nie wykonywano ich w ramach laboratorium, ponieważ
-jego celem było przygotowanie planu, a nie trenowanie i ocenianie
-końcowego modelu.
+W projekcie nie sprawdzono czy klasyfikator dobrze przydziela klasy dla prawdziwych maili we współczesnej poczcie. Nie wykorzystano też małego historycznego zbioru maili dla dodatkowych testów.
